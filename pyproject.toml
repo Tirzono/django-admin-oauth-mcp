@@ -2,7 +2,7 @@
 name = "django-admin-oauth-mcp"
 # Written by release-it when CI releases (.release-it.json), never by hand: the
 # version is the one the conventional commits since the last tag call for.
-version = "0.0.0"
+version = "0.1.0"
 description = "An MCP server for Django that reads and changes exactly what the admin allows."
 readme = "README.md"
 # The lowest Python supported; CI tests it and the highest.
