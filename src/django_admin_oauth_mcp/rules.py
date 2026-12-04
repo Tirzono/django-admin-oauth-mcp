@@ -570,7 +570,9 @@ def table(request: HttpRequest, name: str) -> Table | None:
     model_admin = _registry().get(model)
     parent = None
     if model_admin is None:
-        found = parents(request, model)
+        # The page of what a row can't be without (a key that may not be
+        # empty) first: another page may list some of the same rows too.
+        found = sorted(parents(request, model), key=lambda each: each.fk.null)
         parent = next((each for each in found if each.may_view(request)), None)
         if parent is None and found and getattr(request.user, "is_superuser", False):
             parent = found[0]
