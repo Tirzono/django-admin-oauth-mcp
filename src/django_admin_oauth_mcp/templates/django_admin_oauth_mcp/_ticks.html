@@ -1,0 +1,102 @@
+{% comment %}
+  The grid of ticks, one row per section of the admin and a column for each
+  kind -- read, change, delete -- each a "grant" tick: on the connect page
+  (authorize.html) and where a connection's ticks are changed later
+  (connection.html). Needs ``kinds``, ``sections`` and ``every``
+  (django_admin_oauth_mcp.views.grid).
+
+  Ticking change or delete in a row ticks what comes before it there, and
+  unticking read or change unticks what comes after, since what cannot be
+  read cannot be found to change. The "Every section" row ticks a whole
+  column; its ticks have no name, so they are never sent. Both are only the
+  page's script: without it, the server still gives read with change or
+  delete (``rules.granted``).
+{% endcomment %}
+<table data-ticks>
+    <thead>
+        <tr>
+            <th scope="col">Section</th>
+            {% for kind in kinds %}
+                <th scope="col">
+                    {% if kind == "read" %}Read{% elif kind == "write" %}Change{% else %}Delete{% endif %}
+                </th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% if sections|length > 1 %}
+            <tr class="every">
+                <th scope="row"><strong>Every section</strong></th>
+                {% for column in every %}
+                    <td>
+                        {% if column.offered %}
+                            <input type="checkbox"
+                                  
+                                   data-every="{{ column.kind }}"
+                                   aria-label="{{ column.kind }}: every section">
+                        {% endif %}
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endif %}
+        {% for section in sections %}
+            <tr data-section>
+                <th scope="row">{{ section.name }}</th>
+                {% for tick in section.ticks %}
+                    <td>
+                        {% if tick.offered %}
+                            <input type="checkbox"
+                                  
+                                   name="grant"
+                                   data-kind="{{ tick.kind }}"
+                                   value="{{ tick.scope }}"
+                                   aria-label="{{ tick.kind }}: {{ section.name }}"
+                                   {% if tick.ticked %}checked{% endif %}>
+                        {% endif %}
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{{ kinds|json_script:"connect-kinds" }}
+<script>
+(() => {
+    const table = document.querySelector("[data-ticks]");
+    if (!table) return;
+    const kinds = JSON.parse(document.getElementById("connect-kinds").textContent);
+    const rows = [...table.querySelectorAll("[data-section]")];
+    const tick = (row, kind) => row.querySelector(`[data-kind="${kind}"]`);
+    // In one row: on ticks what comes before, off unticks what comes after.
+    const follow = (row, kind, on) => {
+        const at = kinds.indexOf(kind);
+        kinds.forEach((other, index) => {
+            const box = tick(row, other);
+            if (box && (on ? index < at : index > at)) box.checked = on;
+        });
+    };
+    const refresh = () => {
+        for (const every of table.querySelectorAll("[data-every]")) {
+            const boxes = rows.map((row) => tick(row, every.dataset.every)).filter(Boolean);
+            const on = boxes.filter((box) => box.checked).length;
+            every.checked = on > 0 && on === boxes.length;
+            every.indeterminate = on > 0 && on < boxes.length;
+        }
+    };
+    table.addEventListener("change", (event) => {
+        const box = event.target;
+        if (box.dataset.every) {
+            for (const row of rows) {
+                const own = tick(row, box.dataset.every);
+                if (!own) continue;
+                own.checked = box.checked;
+                follow(row, box.dataset.every, box.checked);
+            }
+        } else if (box.dataset.kind) {
+            follow(box.closest("tr"), box.dataset.kind, box.checked);
+        }
+        refresh();
+    });
+    refresh();
+})();
+</script>

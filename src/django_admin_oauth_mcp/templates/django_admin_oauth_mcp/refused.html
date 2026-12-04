@@ -1,0 +1,14 @@
+{% extends "django_admin_oauth_mcp/base.html" %}
+{% comment %}
+  For somebody signed in who may not use the admin, and so has nothing to
+  connect: django_admin_oauth_mcp.views.AuthorizeView. The client is told nothing.
+{% endcomment %}
+{% block head_title %}Not for this account{% endblock head_title %}
+{% block content %}
+    <h1>Not for this account</h1>
+    {% if email %}<p>Signed in as {{ email }}.</p>{% endif %}
+    <p>
+        Connecting Claude reads what the {{ title }} admin shows you, and this account does not use
+        the admin. If it should, ask whoever runs {{ title }}.
+    </p>
+{% endblock content %}

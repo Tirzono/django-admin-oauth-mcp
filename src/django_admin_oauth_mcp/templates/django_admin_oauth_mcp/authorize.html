@@ -1,0 +1,43 @@
+{% extends "django_admin_oauth_mcp/base.html" %}
+{% comment %}
+  Where somebody says a client -- Claude -- may use what the admin shows
+  them, ticking what it may read, change and delete in each section, where
+  the admin lets them: django_admin_oauth_mcp.views.AuthorizeView, after the
+  project's sign-in page. Asked every time. The hidden fields carry the OAuth
+  request from the GET to the POST; "allow" is only sent by the button that
+  says yes, and "grant" by each tick.
+
+  The grid of ticks is django_admin_oauth_mcp/_ticks.html, shared with the page
+  where a connection's ticks are changed later (connection.html).
+{% endcomment %}
+{% block head_title %}Connect {{ application.name|default:"an app" }} to {{ title }}{% endblock head_title %}
+{% block content %}
+    {% if error %}
+        <h1>That did not work</h1>
+        <p>{{ error.description|default:error.error }}</p>
+        <p>Go back to the app you came from and try connecting again.</p>
+    {% else %}
+        <h1>Connect to {{ title }}?</h1>
+        <p>Signed in as {{ request.user.get_username }}.</p>
+        <p>
+            <strong>{{ application.name|default:"An app" }}</strong> is asking to use the {{ title }}
+            admin as you. Tick what it may do in each section: never more than the admin lets you.
+            You can change this later, under
+            <a href="{% url 'oauth2_provider:connections' %}">your connected apps</a>.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+            {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+            {% include "django_admin_oauth_mcp/_ticks.html" %}
+            <p>
+                Once you say yes, it is sent back to <strong>{{ returns_to }}</strong>. If you did not
+                start this yourself, from Claude or another app you use, say no.
+            </p>
+            <div class="buttons">
+                <button type="submit" name="allow" value="on" class="primary">Connect</button>
+                <button type="submit">No</button>
+            </div>
+        </form>
+    {% endif %}
+{% endblock content %}

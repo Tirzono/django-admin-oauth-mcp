@@ -1,0 +1,123 @@
+[project]
+name = "django-admin-oauth-mcp"
+# Written by release-it when CI releases (.release-it.json), never by hand: the
+# version is the one the conventional commits since the last tag call for.
+version = "0.0.0"
+description = "An MCP server for Django that reads and changes exactly what the admin allows."
+readme = "README.md"
+# The lowest Python supported; CI tests it and the highest.
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "django>=5.2",
+    # The OAuth server an MCP client signs in through. 3.4 for dynamic client
+    # registration, the RFC 8414 and RFC 9728 documents, and tokens kept only
+    # as hashes.
+    "django-oauth-toolkit>=3.4",
+    # The Model Context Protocol's own schema, per version, from the official
+    # SDK: what a request to /mcp may hold and what an answer must
+    # (protocol.py). Not the SDK, which needs an asynchronous server.
+    "mcp-types>=2.3",
+    "pydantic>=2.12",
+    "structlog>=25.4",
+]
+
+[project.optional-dependencies]
+# Names a picture that was sent without an extension by what it is.
+images = ["pillow>=11.0"]
+# The tools that say who may do what with one record, for an admin with
+# django-guardian's Object permissions page.
+guardian = ["django-guardian>=3.0"]
+
+[project.urls]
+Repository = "https://github.com/Tirzono/django-admin-oauth-mcp"
+
+[build-system]
+requires = ["uv_build>=0.8.17,<0.10"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "django-guardian>=3.0",
+    "django-stubs[compatible-mypy]>=5.1",
+    "model-bakery>=1.20",
+    "mypy>=1.14",
+    "pillow>=11.0",
+    "poethepoet>=0.32",
+    "psycopg[binary]>=3.2",
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "ruff>=0.9",
+    "time-machine>=2.16",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "DJ", "UP", "RUF"]
+ignore = ["RUF012", "B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["django_admin_oauth_mcp", "tests"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+files = ["src"]
+overrides = [{ module = ["oauth2_provider.*"], ignore_missing_imports = true }]
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.poe.tasks.test]
+help = "Run the tests (needs Postgres: DATABASE_URL, or postgres on localhost)"
+cmd = "pytest"
+
+[tool.poe.tasks.lint]
+help = "Check style with ruff and types with mypy"
+sequence = [
+    { cmd = "ruff check ." },
+    { cmd = "ruff format --check ." },
+    { cmd = "mypy" },
+]
+
+[tool.poe.tasks.format]
+help = "Format the code with ruff"
+sequence = [{ cmd = "ruff check --fix ." }, { cmd = "ruff format ." }]
+
+[tool.poe.tasks.next-version]
+help = "What the next release would be, without making one (needs Node)"
+cmd = """npx --yes
+  --package release-it@${RELEASE_IT_VERSION}
+  --package @release-it/conventional-changelog@${CONVENTIONAL_CHANGELOG_VERSION}
+  release-it --release-version"""
+
+[tool.poe.tasks.next-version.env]
+RELEASE_IT_VERSION.default = "21.1.0"
+CONVENTIONAL_CHANGELOG_VERSION.default = "12.0.2"
+
+[tool.poe.tasks.check]
+help = "Lint and test: what CI runs"
+sequence = ["lint", "test"]

@@ -1,0 +1,23 @@
+{% extends "django_admin_oauth_mcp/base.html" %}
+{% comment %}
+  What one connected app may do, ticked as it stands, to change without
+  connecting again: django_admin_oauth_mcp.views.connection.
+{% endcomment %}
+{% block head_title %}{{ application.name|default:"An app" }} and {{ title }}{% endblock head_title %}
+{% block content %}
+    <h1>{{ application.name|default:"An app" }}</h1>
+    <p>Signed in as {{ request.user.get_username }}.</p>
+    <p>
+        Tick what it may do in each section: never more than the admin lets you. It applies from its
+        next request, though it may only offer new things to do in a new conversation.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% include "django_admin_oauth_mcp/_ticks.html" %}
+        <div class="buttons">
+            <button type="submit" class="primary">Save</button>
+            <a class="button" href="{% url 'oauth2_provider:connections' %}">Back</a>
+        </div>
+    </form>
+{% endblock content %}

@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run poe lint
+
+  test:
+    # The lowest and the highest supported Python and Django, each way round.
+    name: Tests (Python ${{ matrix.python }}, Django ${{ matrix.django }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python: "3.12", django: "5.2" }
+          - { python: "3.12", django: "6.1" }
+          - { python: "3.14", django: "5.2" }
+          - { python: "3.14", django: "6.1" }
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POSTGRES_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - name: Django ${{ matrix.django }}
+        run: uv pip install "django~=${{ matrix.django }}.0"
+      - run: uv run --no-sync python -m django makemigrations --check --dry-run --settings tests.settings
+      - run: uv run --no-sync pytest
+
+  release:
+    # Only from master, and only once everything else is green: a release is
+    # what every project installs from PyPI, so releasing a red master would
+    # hand its breakage to all of them.
+    name: Release
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    needs: [lint, test]
+    permissions:
+      contents: write
+      id-token: write
+    concurrency:
+      # Never two at once: both would derive the same next version.
+      group: release
+      cancel-in-progress: false
+    env:
+      # renovate: datasource=npm depName=release-it
+      RELEASE_IT_VERSION: "21.1.0"
+      # renovate: datasource=npm depName=@release-it/conventional-changelog
+      CONVENTIONAL_CHANGELOG_VERSION: "12.0.2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # release-it reads every commit since the last tag, and the tags.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@v5
+
+      # Works out the next version from the conventional commits since the
+      # last tag, writes it into pyproject.toml and uv.lock (the after:bump
+      # hook in .release-it.json) and CHANGELOG.md, then commits, tags and
+      # creates the GitHub release. It releases nothing when nothing since the
+      # last tag calls for one: a push of only chores or docs.
+      #
+      # It pushes with GITHUB_TOKEN, which does not start another workflow
+      # run, so this cannot loop, and is why publishing is a step here rather
+      # than a workflow of its own on the tag.
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npx --yes \
+            --package "release-it@${RELEASE_IT_VERSION}" \
+            --package "@release-it/conventional-changelog@${CONVENTIONAL_CHANGELOG_VERSION}" \
+            release-it --ci
+
+      - name: Was anything released?
+        id: released
+        run: |
+          if tag=$(git describe --exact-match --tags HEAD 2>/dev/null); then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.released.outputs.tag
+        run: uv build
+
+      # PyPI's trusted publishing: PyPI trusts this workflow's OIDC token,
+      # so no password or API token is stored anywhere.
+      - name: Publish to PyPI
+        if: steps.released.outputs.tag
+        run: uv publish --trusted-publishing always

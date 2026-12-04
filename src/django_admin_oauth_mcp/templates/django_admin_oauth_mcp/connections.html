@@ -1,0 +1,33 @@
+{% extends "django_admin_oauth_mcp/base.html" %}
+{% comment %}
+  The clients the signed-in person has connected, each with a link to change
+  what it may do: django_admin_oauth_mcp.views.connections.
+{% endcomment %}
+{% block head_title %}Your connected apps{% endblock head_title %}
+{% block content %}
+    <h1>Your connected apps</h1>
+    <p>Signed in as {{ request.user.get_username }}.</p>
+    {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    {% if connections %}
+        <p>
+            Change what each may read, change and delete in the {{ title }} admin as you. It applies
+            from the app's next request, without connecting again.
+        </p>
+        <ul class="connections">
+            {% for application in connections %}
+                <li>
+                    <span>
+                        <strong>{{ application.name|default:"An app" }}</strong>
+                        <span class="muted">Connected {{ application.created|date:"j F Y" }}</span>
+                    </span>
+                    <a class="button" href="{% url 'oauth2_provider:connection' application.pk %}">Change</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>
+            No app is connected to {{ title }} as you. Claude connects from its own settings, under
+            Connectors.
+        </p>
+    {% endif %}
+{% endblock content %}
