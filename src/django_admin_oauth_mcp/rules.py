@@ -240,11 +240,11 @@ _VERBS = {READ: "Read", WRITE: "Add and change", DELETE: "Delete"}
 def redirect_uri_problem(uri: str, allowed: Iterable[str]) -> str | None:
     """Why a client may not send somebody back to [uri]; None when it may.
 
-    Exactly one of [allowed] (Claude's, unless a deployment says otherwise),
-    or anywhere on this machine over plain http, the way RFC 8252 has local
-    clients wait. Everything else is refused at registration, because anybody
-    may register a client: one that could send people anywhere could have
-    them hand it their access from a link.
+    Exactly one of [allowed] (Claude's and Antigravity's, unless a deployment
+    says otherwise), or anywhere on this machine over plain http, the way
+    RFC 8252 has local clients wait. Everything else is refused at
+    registration, because anybody may register a client: one that could send
+    people anywhere could have them hand it their access from a link.
     """
     parts = urlsplit(uri)
     if parts.fragment:

@@ -34,6 +34,17 @@ CLAUDE_REDIRECT_URIS = (
     "https://claude.com/api/mcp/auth_callback",
 )
 
+#: Where Antigravity sends somebody back to once they have said it may connect:
+#: local surfaces (App, CLI, IDE) and Remote Agents.
+ANTIGRAVITY_REDIRECT_URIS = (
+    "https://antigravity.google/oauth-callback",
+    "https://antigravity.google.com/oauth/callback",
+)
+
+#: Default redirect URIs a client may register besides loopback http: Claude's
+#: and Antigravity's.
+DEFAULT_REDIRECT_URIS = (*CLAUDE_REDIRECT_URIS, *ANTIGRAVITY_REDIRECT_URIS)
+
 DEFAULTS: dict[str, Any] = {
     #: serverInfo's name: short, lower case, no spaces.
     "NAME": "django",
@@ -69,8 +80,8 @@ DEFAULTS: dict[str, Any] = {
     #: The biggest file a client may send for a file field.
     "MAX_UPLOAD_BYTES": 10 * 1024 * 1024,
     #: Where a client may send somebody back to, exactly, besides this
-    #: machine over http. Claude's by default.
-    "REDIRECT_URIS": CLAUDE_REDIRECT_URIS,
+    #: machine over http. Claude's and Antigravity's by default.
+    "REDIRECT_URIS": DEFAULT_REDIRECT_URIS,
     #: Origins a browser page may call /mcp from, besides this site's own;
     #: None for settings.CORS_ALLOWED_ORIGINS, if there is one.
     "ALLOWED_ORIGINS": None,
