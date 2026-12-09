@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0](https://github.com/Tirzono/django-admin-oauth-mcp/compare/v0.1.1...v0.2.0) (2026-12-09)
+
+### Features
+
+* allow Antigravity OAuth redirect URIs by default ([6159f1b](https://github.com/Tirzono/django-admin-oauth-mcp/commit/6159f1be2b0b4a7d7390de5e5a5f0e92d1ea1f76))
+
 ## [0.1.1](https://github.com/Tirzono/django-admin-oauth-mcp/compare/v0.1.0...v0.1.1) (2026-12-04)
 
 ### Bug Fixes
