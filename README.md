@@ -11,8 +11,8 @@ nothing more.
   schema package.
 - Signing in is OAuth 2.1 through django-oauth-toolkit, with dynamic client
   registration and the RFC 8414 and RFC 9728 documents. Anybody may
-  register a client, but a client can only send people back to Claude's
-  redirect URIs (or the ones you list) or to their own machine.
+  register a client, but a client can only send people back to Claude's or
+  Antigravity's redirect URIs (or the ones you list) or to their own machine.
 - The rules are the admin's own. A model is readable if its admin would
   let the person open its list. Its rows are the admin's `get_queryset`,
   and its fields are the ones its pages show. Adding, changing and deleting
@@ -120,7 +120,7 @@ Every key is optional.
 | `SECRET_MODEL_FIELDS` | none | `{"app.model": ["field"]}` |
 | `NO_ACTIONS` | none | Admin actions never run, as `app.model.action`, besides allauth's address verifying and procrastinate's job actions |
 | `MAX_UPLOAD_BYTES` | 10 MB | The biggest file a client may send |
-| `REDIRECT_URIS` | Claude's | Exact redirect URIs a client may register, besides http on this machine |
+| `REDIRECT_URIS` | Claude's and Antigravity's | Exact redirect URIs a client may register, besides http on this machine |
 | `ALLOWED_ORIGINS` | `settings.CORS_ALLOWED_ORIGINS` | Origins a browser page may call `/mcp` from, besides the site's own |
 | `AUTHORIZE_TEMPLATE`, `REFUSED_TEMPLATE` | plain pages in this package | The page where somebody says yes, and the one for somebody who may not connect |
 | `CONNECTIONS_TEMPLATE`, `CONNECTION_TEMPLATE` | plain pages in this package | Somebody's connected clients, and changing what one may do |

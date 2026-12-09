@@ -408,6 +408,14 @@ class TestRegistering:
         assert registered["token_endpoint_auth_method"] == "none"
         assert "client_secret" not in registered
 
+    @pytest.mark.parametrize("uri", conf.ANTIGRAVITY_REDIRECT_URIS)
+    def test_antigravity_registers_as_a_public_client(self, uri):
+        registered = register(Client(), client_name="Google Antigravity", redirect_uris=[uri])
+        assert registered["status"] == 201
+        assert registered["redirect_uris"] == [uri]
+        assert registered["token_endpoint_auth_method"] == "none"
+        assert "client_secret" not in registered
+
     def test_a_local_client_registers_on_this_machine(self):
         assert (
             register(Client(), redirect_uris=["http://localhost:33418/callback"])["status"] == 201
@@ -427,6 +435,8 @@ class TestRegistering:
             "https://claude.ai/api/mcp/auth_callback/../../steal",
             "http://claude.ai/api/mcp/auth_callback",
             "https://claude.ai/api/mcp/auth_callback#fragment",
+            "https://antigravity.google.evil.example.org/oauth-callback",
+            "http://antigravity.google/oauth-callback",
             "http://192.168.1.10:8080/callback",
         ],
     )
