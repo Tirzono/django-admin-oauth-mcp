@@ -41,9 +41,13 @@ ANTIGRAVITY_REDIRECT_URIS = (
     "https://antigravity.google.com/oauth/callback",
 )
 
-#: Default redirect URIs a client may register besides loopback http: Claude's
-#: and Antigravity's.
-DEFAULT_REDIRECT_URIS = (*CLAUDE_REDIRECT_URIS, *ANTIGRAVITY_REDIRECT_URIS)
+#: Where Gemini web app custom connectors send somebody back to: a per-connector
+#: relay path under Google's OAuth redirect host.
+GEMINI_REDIRECT_URIS = ("https://oauth-redirect.googleusercontent.com/r/*",)
+
+#: Default redirect URIs a client may register besides loopback http: Claude's,
+#: Antigravity's, and Gemini's.
+DEFAULT_REDIRECT_URIS = (*CLAUDE_REDIRECT_URIS, *ANTIGRAVITY_REDIRECT_URIS, *GEMINI_REDIRECT_URIS)
 
 DEFAULTS: dict[str, Any] = {
     #: serverInfo's name: short, lower case, no spaces.
