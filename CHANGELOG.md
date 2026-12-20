@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0](https://github.com/Tirzono/django-admin-oauth-mcp/compare/v0.2.0...v0.3.0) (2026-12-20)
+
+### Features
+
+* allow Gemini custom MCP redirect URIs ([#3](https://github.com/Tirzono/django-admin-oauth-mcp/issues/3)) ([abdb6a2](https://github.com/Tirzono/django-admin-oauth-mcp/commit/abdb6a2191a86a2aab6d76ff87d0f1c44406ea58))
+
 ## [0.2.0](https://github.com/Tirzono/django-admin-oauth-mcp/compare/v0.1.1...v0.2.0) (2026-12-09)
 
 ### Features
