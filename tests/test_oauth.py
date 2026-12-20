@@ -416,6 +416,14 @@ class TestRegistering:
         assert registered["token_endpoint_auth_method"] == "none"
         assert "client_secret" not in registered
 
+    def test_gemini_registers_as_a_public_client(self):
+        uri = "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-2fb806802e521742b5ba050a"
+        registered = register(Client(), client_name="Google Gemini", redirect_uris=[uri])
+        assert registered["status"] == 201
+        assert registered["redirect_uris"] == [uri]
+        assert registered["token_endpoint_auth_method"] == "none"
+        assert "client_secret" not in registered
+
     def test_a_local_client_registers_on_this_machine(self):
         assert (
             register(Client(), redirect_uris=["http://localhost:33418/callback"])["status"] == 201
@@ -437,6 +445,11 @@ class TestRegistering:
             "https://claude.ai/api/mcp/auth_callback#fragment",
             "https://antigravity.google.evil.example.org/oauth-callback",
             "http://antigravity.google/oauth-callback",
+            "https://oauth-redirect.googleusercontent.com/r/",
+            "https://oauth-redirect.googleusercontent.com/r/foo/bar",
+            "https://oauth-redirect.googleusercontent.com/r/../../steal",
+            "https://oauth-redirect.googleusercontent.com/r/foo?x=1",
+            "http://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-123",
             "http://192.168.1.10:8080/callback",
         ],
     )

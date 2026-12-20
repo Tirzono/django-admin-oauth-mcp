@@ -240,9 +240,10 @@ _VERBS = {READ: "Read", WRITE: "Add and change", DELETE: "Delete"}
 def redirect_uri_problem(uri: str, allowed: Iterable[str]) -> str | None:
     """Why a client may not send somebody back to [uri]; None when it may.
 
-    Exactly one of [allowed] (Claude's and Antigravity's, unless a deployment
-    says otherwise), or anywhere on this machine over plain http, the way
-    RFC 8252 has local clients wait. Everything else is refused at
+    Exactly one of [allowed] (Claude's, Antigravity's, and Gemini's, unless a
+    deployment says otherwise — entries ending in ``/*`` match a single path
+    segment under that prefix), or anywhere on this machine over plain http,
+    the way RFC 8252 has local clients wait. Everything else is refused at
     registration, because anybody may register a client: one that could send
     people anywhere could have them hand it their access from a link.
     """
@@ -253,6 +254,18 @@ def redirect_uri_problem(uri: str, allowed: Iterable[str]) -> str | None:
         return None
     if uri in allowed:
         return None
+    for pattern in allowed:
+        if pattern.endswith("/*"):
+            prefix = pattern[:-1]
+            suffix = uri[len(prefix) :]
+            if (
+                uri.startswith(prefix)
+                and suffix
+                and "/" not in suffix
+                and not parts.query
+                and ".." not in parts.path.split("/")
+            ):
+                return None
     return f"{uri} is not a redirect URI this server sends anybody back to."
 
 
